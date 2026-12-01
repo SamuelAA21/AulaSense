@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="AulaSense: monitoreo IoT en tiempo real para espacios de estudio.">
+    <meta name="theme-color" content="#143330">
+    <title>AulaSense · Estado del espacio de estudio</title>
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="assets/config.js"></script>
+    <script src="assets/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#inicio" aria-label="AulaSense, inicio">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>AulaSense</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="#estado">Estado</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a class="repo-link" href="https://github.com/SamuelAA21/AulaSense">Ver repositorio</a>
+      </nav>
+    </header>
+
+    <main id="inicio">
+      <section class="intro">
+        <div class="intro-copy">
+          <p class="kicker">IoT para espacios de estudio</p>
+          <h1>El ambiente también influye en cómo estudias.</h1>
+          <p>AulaSense mide temperatura, humedad e iluminación, convierte los datos en recomendaciones claras y recuerda cuándo hacer una pausa.</p>
+          <a class="primary-link" href="#estado">Ver el estado del espacio</a>
+        </div>
+        <div class="signal-field" aria-hidden="true">
+          <span class="signal-core"></span>
+          <span class="signal-orbit orbit-one"></span>
+          <span class="signal-orbit orbit-two"></span>
+          <span class="signal-label label-air">aire</span>
+          <span class="signal-label label-light">luz</span>
+          <span class="signal-label label-focus">enfoque</span>
+        </div>
+      </section>
+
+      <section class="status-section" id="estado" aria-labelledby="statusTitle">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">Lectura del aula</p>
+            <h2 id="statusTitle">Una recomendación que se entiende al instante</h2>
+          </div>
+          <div class="mode-panel">
+            <p class="mode-status" id="modeStatus" role="status"><span></span>Preparando demostración</p>
+            <p id="modeDetail">Los controles permiten explorar distintos escenarios.</p>
+            <button id="modeButton" type="button" hidden>Explorar simulación</button>
+          </div>
+        </div>
+
+        <div class="dashboard-frame">
+          <section class="advice" id="advice" data-state="attention" aria-live="polite">
+            <div>
+              <p id="adviceContext">Dos ajustes recomendados</p>
+              <h3 id="adviceTitle">Ventila y enciende una luz</h3>
+              <span id="adviceDetail">La humedad está alta y la iluminación es insuficiente.</span>
+            </div>
+            <div class="air-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+          </section>
+
+          <div class="dashboard-body">
+            <form class="environment-controls" id="environmentControls" aria-label="Lecturas o simulación del espacio">
+              <label>
+                <span><b>Temperatura</b><output id="temperatureOutput">27.2 °C</output></span>
+                <input id="temperature" type="range" min="16" max="36" step="0.1" value="27.2">
+              </label>
+              <label>
+                <span><b>Humedad</b><output id="humidityOutput">72 %</output></span>
+                <input id="humidity" type="range" min="25" max="95" step="1" value="72">
+              </label>
+              <label>
+                <span><b>Iluminación</b><output id="lightOutput">180 lx</output></span>
+                <input id="light" type="range" min="0" max="10000" step="10" value="180">
+              </label>
+              <button id="comfortableButton" type="button">Probar ambiente cómodo</button>
+            </form>
+
+            <section class="focus-demo" aria-labelledby="focusTitle">
+              <div class="focus-copy">
+                <p class="kicker">Recordatorio de descanso</p>
+                <h3 id="focusTitle">25:00</h3>
+                <p>En la instalación real, el temporizador envía una orden MQTT y el LED RGB parpadea en amarillo.</p>
+                <button class="primary-button" id="ledButton" type="button">Simular aviso del LED</button>
+              </div>
+              <div class="device" aria-label="Representación del ESP32">
+                <span class="device-port"></span>
+                <span class="device-chip">ESP32</span>
+                <span class="device-led" id="deviceLed"></span>
+                <small id="ledStatus" role="status" aria-live="polite">LED verde: sistema conectado</small>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="architecture" id="arquitectura" aria-labelledby="architectureTitle">
+        <div class="architecture-copy">
+          <p class="kicker">Del sensor a una decisión</p>
+          <h2 id="architectureTitle">Una ruta de datos local, verificable y extensible</h2>
+          <p>El ESP32 publica por MQTT. Dos procesadores guardan el flujo en InfluxDB local y Cloud. La página pública consulta solo la última lectura mediante una API protegida.</p>
+          <p class="security-note">El token de InfluxDB permanece cifrado en el servidor. GitHub Pages nunca recibe contraseñas.</p>
+        </div>
+        <ol class="data-route">
+          <li><span>Sensor</span><strong>ESP32</strong><small>DHT22 · LDR · LED RGB</small></li>
+          <li><span>Transporte</span><strong>MQTT</strong><small>Mosquitto con autenticación</small></li>
+          <li><span>Proceso</span><strong>Python</strong><small>Reglas y anomalías robustas</small></li>
+          <li><span>Memoria</span><strong>InfluxDB</strong><small>Local y Cloud simultáneos</small></li>
+          <li><span>Lectura</span><strong>Interfaces</strong><small>AulaSense y Grafana</small></li>
+        </ol>
+      </section>
+
+      <section class="closing">
+        <p>Hardware, firmware, backend y visualización en un solo proyecto académico.</p>
+        <a class="primary-link" href="https://github.com/SamuelAA21/AulaSense">Explorar el código</a>
+      </section>
+    </main>
+
+    <footer>
+      <span>AulaSense IoT</span>
+      <span id="footerMode">Modo demostración sin credenciales privadas</span>
+    </footer>
+  </body>
+</html>

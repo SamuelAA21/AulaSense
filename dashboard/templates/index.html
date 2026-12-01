@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eef5f2">
+    <title>AulaSense · Espacio de estudio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="AulaSense, inicio">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>AulaSense</span>
+        </a>
+        <div class="connection" id="connection" role="status" aria-live="polite">
+          <span class="connection-dot"></span>
+          <span id="connectionText">Conectando…</span>
+        </div>
+      </header>
+
+      <section class="recommendation" id="recommendation" data-state="offline" aria-live="polite">
+        <div class="recommendation-copy">
+          <p class="eyebrow" id="adviceEyebrow">Esperando al ESP32</p>
+          <h1 id="adviceTitle">Preparando tu espacio</h1>
+          <p class="advice-detail" id="adviceDetail">En cuanto llegue una lectura te diremos qué conviene ajustar.</p>
+        </div>
+        <div class="air-glyph" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Estado del espacio y temporizador">
+        <aside class="sensor-rail" aria-label="Lecturas ambientales">
+          <article class="metric">
+            <span class="metric-icon temperature" aria-hidden="true">°</span>
+            <div><p>Temperatura</p><strong><span id="temperature">—</span><small> °C</small></strong></div>
+          </article>
+          <article class="metric">
+            <span class="metric-icon humidity" aria-hidden="true">◒</span>
+            <div><p>Humedad</p><strong><span id="humidity">—</span><small> %</small></strong></div>
+          </article>
+          <article class="metric">
+            <span class="metric-icon light" aria-hidden="true">✦</span>
+            <div><p>Iluminación</p><strong><span id="illuminance">—</span><small> lx</small></strong></div>
+          </article>
+          <p class="last-reading" id="lastReading">Sin lecturas recientes</p>
+        </aside>
+
+        <section class="focus-panel" aria-labelledby="focusTitle">
+          <div class="focus-heading">
+            <div>
+              <p class="eyebrow" id="phaseLabel">Sesión de enfoque</p>
+              <h2 id="focusTitle">Estudia con pausas reales</h2>
+            </div>
+            <button class="quiet-button" id="testLedButton" type="button" title="Enciende el LED amarillo durante 10 segundos">Probar LED</button>
+          </div>
+
+          <div class="timer-stage">
+            <div class="timer-ring" id="timerRing" style="--progress: 0deg">
+              <div class="timer-face">
+                <span id="timerValue" aria-label="25 minutos">25:00</span>
+                <small id="timerCaption">listo para empezar</small>
+              </div>
+            </div>
+            <div class="timer-actions">
+              <button class="primary-button" id="startButton" type="button">Empezar</button>
+              <button class="secondary-button" id="resetButton" type="button">Reiniciar</button>
+            </div>
+          </div>
+
+          <p class="timer-note"><span aria-hidden="true">●</span> Al terminar la sesión, el LED del ESP32 parpadeará en amarillo para recordarte descansar.</p>
+          <p class="toast" id="toast" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <footer>
+        <span>Actualización automática cada 2 segundos</span>
+        <span>Datos procesados localmente</span>
+      </footer>
+    </main>
+  </body>
+</html>

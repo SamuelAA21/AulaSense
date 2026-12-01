@@ -1,0 +1,9 @@
+# El dispositivo publica telemetría y recibe recordatorios.
+user aula_device
+topic write aulasense/room1/telemetry
+topic read aulasense/room1/control
+
+# El backend y la interfaz leen telemetría y envían recordatorios.
+user backend
+topic read aulasense/room1/telemetry
+topic write aulasense/room1/control

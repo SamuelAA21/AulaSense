@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+**/.env
+firmware/include/secrets.h
+infra/mosquitto/passwordfile
+
+# Build artifacts and Python caches
+.pio/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local exports / backups
+*.bak
+*.bak[0-9]*
+*.backup
+.dev.vars
+cloud/live-api/wrangler.jsonc

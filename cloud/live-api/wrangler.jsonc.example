@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aulasense-live-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "INFLUX_URL": "https://TU_REGION.cloud2.influxdata.com",
+    "INFLUX_ORG": "IOT",
+    "INFLUX_BUCKET": "aulasense",
+    "ALLOWED_ORIGIN": "https://samuelaa21.github.io"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "author": "AulaSense IoT",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "id": "bb",
+      "type": "wokwi-breadboard",
+      "top": 120,
+      "left": 0,
+      "attrs": { "size": "half" }
+    },
+    {
+      "id": "esp",
+      "type": "wokwi-esp32-devkit-v1",
+      "top": 90,
+      "left": 480,
+      "attrs": {}
+    },
+    {
+      "id": "dht1",
+      "type": "wokwi-dht22",
+      "top": -40,
+      "left": 10,
+      "attrs": { "temperature": "24", "humidity": "60" }
+    },
+    {
+      "id": "r_dht",
+      "type": "wokwi-resistor",
+      "top": 70,
+      "left": 25,
+      "attrs": { "value": "4700", "label": "4.7kΩ Pull-Up" }
+    },
+    {
+      "id": "ldr1",
+      "type": "wokwi-photoresistor-sensor",
+      "top": -40,
+      "left": 140,
+      "attrs": { "lux": "500" }
+    },
+    {
+      "id": "rgb1",
+      "type": "wokwi-rgb-led",
+      "top": 320,
+      "left": 200,
+      "attrs": { "common": "cathode" }
+    },
+    {
+      "id": "r_red",
+      "type": "wokwi-resistor",
+      "top": 205,
+      "left": 180,
+      "rotate": 90,
+      "attrs": { "value": "330", "label": "330Ω" }
+    },
+    {
+      "id": "r_green",
+      "type": "wokwi-resistor",
+      "top": 205,
+      "left": 210,
+      "rotate": 90,
+      "attrs": { "value": "330", "label": "330Ω" }
+    },
+    {
+      "id": "r_blue",
+      "type": "wokwi-resistor",
+      "top": 205,
+      "left": 240,
+      "rotate": 90,
+      "attrs": { "value": "330", "label": "330Ω" }
+    },
+    {
+      "id": "lbl_bh1750",
+      "type": "wokwi-text",
+      "top": -40,
+      "left": 270,
+      "attrs": {
+        "text": "CONECTOR BH1750 (FÍSICO)\n[I2C - Solo hardware real]\n1: VCC (3.3V) | 2: GND\n3: SDA (GPIO 21) | 4: SCL (GPIO 22)"
+      }
+    },
+    {
+      "id": "lbl_title",
+      "type": "wokwi-text",
+      "top": -90,
+      "left": 0,
+      "attrs": {
+        "text": "AulaSense IoT - Prototipo ESP32"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:3V3", "bb:tp.1", "red", []],
+    ["esp:GND.1", "bb:tn.1", "black", []],
+    ["bb:tp.3", "bb:bp.3", "red", []],
+    ["bb:tn.2", "bb:bn.2", "black", []],
+
+    ["dht1:VCC", "bb:2t.a", "red", []],
+    ["bb:tp.2", "bb:2t.e", "red", []],
+    ["dht1:SDA", "bb:3t.a", "green", []],
+    ["r_dht:1", "bb:2t.b", "orange", []],
+    ["r_dht:2", "bb:3t.b", "orange", []],
+    ["bb:3t.e", "esp:D4", "green", []],
+    ["dht1:GND", "bb:5t.a", "black", []],
+    ["bb:tn.5", "bb:5t.e", "black", []],
+
+    ["ldr1:VCC", "bb:11t.a", "red", []],
+    ["bb:tp.11", "bb:11t.e", "red", []],
+    ["ldr1:GND", "bb:12t.a", "black", []],
+    ["bb:tn.12", "bb:12t.e", "black", []],
+    ["ldr1:AO", "bb:13t.a", "blue", []],
+    ["bb:13t.e", "esp:D34", "blue", []],
+
+    ["esp:D25", "bb:16t.a", "red", []],
+    ["r_red:1", "bb:16t.e", "red", []],
+    ["r_red:2", "bb:16b.f", "red", []],
+    ["rgb1:R", "bb:16b.j", "red", []],
+
+    ["rgb1:COM", "bb:17b.j", "black", []],
+    ["bb:17b.f", "bb:bn.17", "black", []],
+
+    ["esp:D26", "bb:18t.a", "green", []],
+    ["r_green:1", "bb:18t.e", "green", []],
+    ["r_green:2", "bb:18b.f", "green", []],
+    ["rgb1:G", "bb:18b.j", "green", []],
+
+    ["esp:D27", "bb:19t.a", "blue", []],
+    ["r_blue:1", "bb:19t.e", "blue", []],
+    ["r_blue:2", "bb:19b.f", "blue", []],
+    ["rgb1:B", "bb:19b.j", "blue", []],
+
+    ["bb:tp.24", "bb:24t.e", "red", []],
+    ["bb:tn.25", "bb:25t.e", "black", []],
+    ["bb:26t.e", "esp:D21", "yellow", []],
+    ["bb:27t.e", "esp:D22", "yellow", []]
+  ],
+  "dependencies": {}
+}

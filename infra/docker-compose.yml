@@ -1,0 +1,131 @@
+name: aulasense
+
+x-processor-environment: &processor-environment
+  MQTT_HOST: mosquitto
+  MQTT_PORT: 1883
+  MQTT_USERNAME: ${MQTT_USERNAME:-backend}
+  MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+  MQTT_TOPIC: ${MQTT_TOPIC:-aulasense/room1/telemetry}
+  ANOMALY_WINDOW: ${ANOMALY_WINDOW:-60}
+  ANOMALY_MIN_VALID: ${ANOMALY_MIN_VALID:-50}
+  ANOMALY_Z_THRESHOLD: ${ANOMALY_Z_THRESHOLD:-5.0}
+  MAD_FLOOR_TEMPERATURE_C: ${MAD_FLOOR_TEMPERATURE_C:-0.2}
+  MAD_FLOOR_HUMIDITY_PCT: ${MAD_FLOOR_HUMIDITY_PCT:-1.0}
+  MAD_FLOOR_ILLUMINANCE_LX: ${MAD_FLOOR_ILLUMINANCE_LX:-5.0}
+  MQTT_RECONNECT_DELAY_SECONDS: ${MQTT_RECONNECT_DELAY_SECONDS:-5}
+
+x-processor-common: &processor-common
+  build:
+    context: ../backend
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  depends_on:
+    mosquitto:
+      condition: service_started
+
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: aulasense-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto:/mosquitto/config
+      - mosquitto_data:/mosquitto/data
+
+  influxdb:
+    image: influxdb:2.7
+    container_name: aulasense-influxdb-local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USER:-aulasense_admin}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-}
+      DOCKER_INFLUXDB_INIT_ORG: ${LOCAL_INFLUX_ORG:-aulasense}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${LOCAL_INFLUX_BUCKET:-aulasense}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${LOCAL_INFLUX_TOKEN:-}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  processor-local:
+    <<: *processor-common
+    container_name: aulasense-processor-local
+    depends_on:
+      mosquitto:
+        condition: service_started
+      influxdb:
+        condition: service_healthy
+    environment:
+      <<: *processor-environment
+      MQTT_CLIENT_ID: aulasense-processor-local
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${LOCAL_INFLUX_TOKEN:-}
+      INFLUX_ORG: ${LOCAL_INFLUX_ORG:-aulasense}
+      INFLUX_BUCKET: ${LOCAL_INFLUX_BUCKET:-aulasense}
+
+  processor-cloud:
+    <<: *processor-common
+    profiles: ["cloud"]
+    container_name: aulasense-processor-cloud
+    environment:
+      <<: *processor-environment
+      MQTT_CLIENT_ID: aulasense-processor-cloud
+      INFLUX_URL: ${CLOUD_INFLUX_URL:-}
+      INFLUX_TOKEN: ${CLOUD_INFLUX_TOKEN:-}
+      INFLUX_ORG: ${CLOUD_INFLUX_ORG:-IOT}
+      INFLUX_BUCKET: ${CLOUD_INFLUX_BUCKET:-aulasense}
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: aulasense-grafana-local
+    restart: unless-stopped
+    depends_on:
+      influxdb:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
+      LOCAL_INFLUX_ORG: ${LOCAL_INFLUX_ORG:-aulasense}
+      LOCAL_INFLUX_BUCKET: ${LOCAL_INFLUX_BUCKET:-aulasense}
+      LOCAL_INFLUX_TOKEN: ${LOCAL_INFLUX_TOKEN:-}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+  dashboard:
+    build:
+      context: ../dashboard
+      dockerfile: Dockerfile
+    container_name: aulasense-dashboard
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_USERNAME: ${MQTT_USERNAME:-backend}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_TOPIC: ${MQTT_TOPIC:-aulasense/room1/telemetry}
+      MQTT_CONTROL_TOPIC: ${MQTT_CONTROL_TOPIC:-aulasense/room1/control}
+
+volumes:
+  mosquitto_data:
+  influxdb_data:
+  influxdb_config:
+  grafana_data:
